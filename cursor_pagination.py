@@ -75,9 +75,8 @@ class DefaultCursorStrategy(CursorStrategy):
             o = ordering_field.lstrip('-')
             if value is None:  # cursor value for the key was NULL
                 key = "{}__isnull".format(o)
-                if (
-                    from_last is True
-                ):  # if from_last & cursor value is NULL, we need to get non Null for the key
+                # With NULLS LAST, non-NULL values precede a NULL cursor.
+                if reverse:
                     q = {key: False}
                     q.update(q_equality)
                     filtering |= Q(**q)
@@ -90,7 +89,7 @@ class DefaultCursorStrategy(CursorStrategy):
                     comparison_key = "{}__gt".format(o)
 
                 q = Q(**{comparison_key: value})
-                if not from_last:  # if not from_last, NULL values are still candidates
+                if not reverse:  # NULL values follow a non-NULL cursor.
                     q |= Q(**{"{}__isnull".format(o): True})
                 filtering |= (q) & Q(**q_equality)
 
