@@ -338,6 +338,11 @@ class TestForwardNullPagination(TestCase):
 
     # [1, 0, 2, 3, 4, 5, 6]
 
+    def test_first_before_null(self):
+        cursor = self.paginator.cursor(self.items[2])
+        page = self.paginator.page(first=2, before=cursor)
+        self.assertSequenceEqual(page, [self.items[1], self.items[0]])
+
     def test_first_page(self):
         page = self.paginator.page(first=3)
         self.assertSequenceEqual(page, [self.items[1], self.items[0], self.items[2]])
@@ -388,6 +393,11 @@ class TestBackwardsNullPagination(TestCase):
             ),
         )
         # => [1, 0, 2, 3, 4, 5, 6]
+
+    def test_last_after_non_null(self):
+        cursor = self.paginator.cursor(self.items[0])
+        page = self.paginator.page(last=2, after=cursor)
+        self.assertSequenceEqual(page, [self.items[5], self.items[6]])
 
     def test_first_page(self):
         page = self.paginator.page(last=2)
